@@ -343,32 +343,32 @@ IG: <a href="https://www.instagram.com/maxojkb" target="_blank">@maxojkb</a></p>
 
 <script>
 // ---------- the art (titles / media / sizes from maxojkb.com) ----------
-var IMG = "https://maxojkb.com/images/";
+var IMG = "images/";   // the paintings and sketches live in the images/ folder -- don't delete it
 var PAINTINGS = [
-  ["Imaginative Child","Oil on canvas, 16″ × 20″","IMG_5513.JPG"],
+  ["Imaginative Child","Oil on canvas, 16″ × 20″","IMG_5513.jpg"],
   ["Sadie","Oil on canvas, 16″ × 20″","IMG_5464.jpg"],
-  ["Barry 01","Oil on canvas, 8″ × 10″","IMG_5477.JPG"],
-  ["Man in hat","Oil on canvas, 8″ × 10″","IMG_5471.JPG"],
-  ["Sleeping girl on plane","Digital paint, 4″ × 10″","IMG_1617.PNG"],
-  ["Lee 01","Oil on canvas, 12″ × 16″","IMG_5521.JPG"],
-  ["Skull study 01","Oil on canvas, 4″ × 4″","IMG_1759.JPG"],
-  ["Boy with green socks","Oil on canvas, 12″ × 16″","IMG_5525.JPG"],
-  ["Freddy 01","Oil on canvas, 12″ × 16″","IMG_5508.JPG"],
-  ["Skull study 02","Oil on canvas, 8″ × 10″","IMG_5485.JPG"],
-  ["Still life 01","Oil on canvas, 8″ × 10″","IMG_5498.JPG"],
-  ["Egg","Oil on canvas, 6″ × 6″","IMG_5466.JPG"]
+  ["Barry 01","Oil on canvas, 8″ × 10″","IMG_5477.jpg"],
+  ["Man in hat","Oil on canvas, 8″ × 10″","IMG_5471.jpg"],
+  ["Sleeping girl on plane","Digital paint, 4″ × 10″","IMG_1617.jpg"],
+  ["Lee 01","Oil on canvas, 12″ × 16″","IMG_5521.jpg"],
+  ["Skull study 01","Oil on canvas, 4″ × 4″","IMG_1759.jpg"],
+  ["Boy with green socks","Oil on canvas, 12″ × 16″","IMG_5525.jpg"],
+  ["Freddy 01","Oil on canvas, 12″ × 16″","IMG_5508.jpg"],
+  ["Skull study 02","Oil on canvas, 8″ × 10″","IMG_5485.jpg"],
+  ["Still life 01","Oil on canvas, 8″ × 10″","IMG_5498.jpg"],
+  ["Egg","Oil on canvas, 6″ × 6″","IMG_5466.jpg"]
 ];
 var SKETCHES = [
-  ["Eurostar sketch 01","Graphite on paper, 8″ × 10″","IMG_2968.PNG"],
-  ["Eurostar sketch 02","Graphite on paper, 8″ × 10″","IMG_2971.PNG"],
-  ["Eurostar sketch 03","Graphite on paper, 8″ × 10″","IMG_2972.PNG"],
-  ["Subway self-portrait","Graphite on paper, 5″ × 8″","IMG_2974.PNG"],
-  ["Paris bus rider","Graphite on paper, 5″ × 8″","IMG_2973.PNG"],
-  ["Paris boulevard","Graphite on paper, 5″ × 8″","Scan 266.jpeg"],
-  ["Airplane sketch","Graphite on paper, 5″ × 5″","IMG_2980.PNG"],
-  ["Sky","Graphite on paper, 8″ × 10″","Scan 313.jpeg"],
-  ["Figure drawing 01","Graphite on paper, 8.5″ × 11″","figure i.png","figure-drawing-i-poster",true],
-  ["Gesture drawing 01","Graphite on paper, 8.5″ × 11″","gesture i.png","gesture-drawings-i-poster",true]
+  ["Eurostar sketch 01","Graphite on paper, 8″ × 10″","IMG_2968.jpg"],
+  ["Eurostar sketch 02","Graphite on paper, 8″ × 10″","IMG_2971.jpg"],
+  ["Eurostar sketch 03","Graphite on paper, 8″ × 10″","IMG_2972.jpg"],
+  ["Subway self-portrait","Graphite on paper, 5″ × 8″","IMG_2974.jpg"],
+  ["Paris bus rider","Graphite on paper, 5″ × 8″","IMG_2973.jpg"],
+  ["Paris boulevard","Graphite on paper, 5″ × 8″","Scan 266.jpg"],
+  ["Airplane sketch","Graphite on paper, 5″ × 5″","IMG_2980.jpg"],
+  ["Sky","Graphite on paper, 8″ × 10″","Scan 313.jpg"],
+  ["Figure drawing 01","Graphite on paper, 8.5″ × 11″","figure i.jpg","figure-drawing-i-poster",true],
+  ["Gesture drawing 01","Graphite on paper, 8.5″ × 11″","gesture i.jpg","gesture-drawings-i-poster",true]
 ];
 function src(f){ return IMG + encodeURIComponent(f); }
 function fname(t){ return t.toLowerCase().replace(/[^a-z0-9]+/g,"_") ; }
