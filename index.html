@@ -148,6 +148,9 @@
   .blink { animation: b 1s steps(1) infinite; }
   @keyframes b { 50% { opacity: 0; } }
 
+  /* old-school pointing-hand cursor everywhere (img/cursor-hand.png; 5 0 = the fingertip) */
+  html, body, *, a, button, .bar, .icon, input[type=range] { cursor: url("img/cursor-hand.png") 5 0, pointer !important; }
+  .rsz { cursor: nwse-resize !important; }
 </style>
 <script type="application/ld+json">
 {
