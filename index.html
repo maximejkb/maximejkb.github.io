@@ -152,17 +152,22 @@
   html, body, *, a, button, .bar, .icon, input[type=range] { cursor: url("img/cursor-hand.png") 5 0, pointer !important; }
   .rsz { cursor: nwse-resize !important; }
   /* ---------- desktop branch: an empty 98 desktop ---------- */
+  /* Fixedsys Excelsior: a free remake of the old Notepad font (fonts/fixedsys-excelsior.woff) */
+  @font-face { font-family: "FixedsysX"; src: url("fonts/fixedsys-excelsior.woff") format("woff"); font-display: swap; }
   body { background: #6f9fc4 url("img/desktop.jpg") center / cover no-repeat fixed; margin: 0; overflow: hidden; }
   .icon .l { text-shadow: 1px 1px 0 #000; }
   #desk { position: fixed; left: 0; top: 0; right: 0; bottom: 30px; height: auto !important; max-width: none !important; margin: 0; }
   .icon .l { color: #fff; }
   .icon.sel .l { color: #fff; }
-  .body.note { display: block; padding: 14px 18px; font: 18px/1.45 "Times New Roman", Times, serif; color: #000; overflow: auto; }
+  .body.note { display: block; padding: 6px 8px; font: 16px/1.25 FixedsysX, "Lucida Console", "Courier New", monospace; -webkit-font-smoothing: none; color: #000; overflow: auto; }
   .body.note p { margin: 0; }
-  .body.doc { display: block; padding: 10px 16px 16px; font: 16px/1.4 "Times New Roman", Times, serif; color: #000; overflow: auto; }
+  .body.doc { display: block; padding: 6px 8px 14px; font: 16px/1.25 FixedsysX, "Lucida Console", "Courier New", monospace; -webkit-font-smoothing: none; color: #000; overflow: auto; }
   .body.doc .sec { margin-top: 0; max-width: none; }
   .body.doc .sec + .sec { margin-top: 22px; }
   .body.doc ul { padding-left: 22px; }
+  .body.doc .sub, .body.doc i { font-style: normal; }   /* Fixedsys has no italics */
+  .body.doc .sub { margin: 14px 0 2px; text-decoration: underline; }
+  .body.doc b { font-weight: normal; text-transform: uppercase; }
   .body.note a { color: #0000ee; }
 </style>
 <script type="application/ld+json">
