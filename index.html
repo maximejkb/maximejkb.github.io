@@ -152,12 +152,17 @@
   html, body, *, a, button, .bar, .icon, input[type=range] { cursor: url("img/cursor-hand.png") 5 0, pointer !important; }
   .rsz { cursor: nwse-resize !important; }
   /* ---------- desktop branch: an empty 98 desktop ---------- */
-  body { background: #008080; margin: 0; overflow: hidden; }
+  body { background: #6f9fc4 url("img/wallpaper.svg") center / cover no-repeat fixed; margin: 0; overflow: hidden; }
+  .icon .l { text-shadow: 1px 1px 0 #000; }
   #desk { position: fixed; left: 0; top: 0; right: 0; bottom: 30px; height: auto !important; max-width: none !important; margin: 0; }
   .icon .l { color: #fff; }
   .icon.sel .l { color: #fff; }
   .body.note { display: block; padding: 14px 18px; font: 18px/1.45 "Times New Roman", Times, serif; color: #000; overflow: auto; }
   .body.note p { margin: 0; }
+  .body.doc { display: block; padding: 10px 16px 16px; font: 16px/1.4 "Times New Roman", Times, serif; color: #000; overflow: auto; }
+  .body.doc .sec { margin-top: 0; max-width: none; }
+  .body.doc .sec + .sec { margin-top: 22px; }
+  .body.doc ul { padding-left: 22px; }
   .body.note a { color: #0000ee; }
 </style>
 <script type="application/ld+json">
@@ -255,14 +260,14 @@
 <!-- the old page, hidden on this branch (kept so it is easy to bring back) -->
 <div id="oldpage" hidden>
 
-<p><b>Maxime Kawawa-Beaudan</b> (b. 1999, New York, NY) is a writer of fiction and essays based in New York. His work has appeared in Glimmer Train and Expat Press. He was a National YoungArts Foundation finalist in writing and won Glimmer Train’s Short Story Award for New Writers. In his free time he enjoys <a href="#" data-g="moto">riding motorcycles</a>, <a href="#" data-g="photo">taking photos of friends</a>, and <a href="#" data-g="animals">befriending stray animals</a>.</p>
-<p class="card">E: <a href="mailto:maxojkb@proton.me">maxojkb@proton.me</a><br>
+<p id="bio-p"><b>Maxime Kawawa-Beaudan</b> (b. 1999, New York, NY) is a writer of fiction and essays based in New York. His work has appeared in Glimmer Train and Expat Press. He was a National YoungArts Foundation finalist in writing and won Glimmer Train’s Short Story Award for New Writers. In his free time he enjoys <a href="#" data-g="moto">riding motorcycles</a>, <a href="#" data-g="photo">taking photos of friends</a>, and <a href="#" data-g="animals">befriending stray animals</a>.</p>
+<p class="card" id="bio-card">E: <a href="mailto:maxojkb@proton.me">maxojkb@proton.me</a><br>
 IG: <a href="https://www.instagram.com/maxojkb" target="_blank">@maxojkb</a></p>
 
 
 
 <!-- ===================== WRITING ===================== -->
-<div class="sec">
+<div class="sec" id="cv-writing">
   <b>Writing</b>
   <p class="sub">Fiction</p>
   <ul>
@@ -290,7 +295,7 @@ IG: <a href="https://www.instagram.com/maxojkb" target="_blank">@maxojkb</a></p>
 </div>
 
 <!-- ===================== VISUAL ART ===================== -->
-<div class="sec">
+<div class="sec" id="cv-art">
   <b>Visual Art</b>
   <p class="sub">Paintings</p>
   <ul id="paintings"></ul>
@@ -328,7 +333,7 @@ IG: <a href="https://www.instagram.com/maxojkb" target="_blank">@maxojkb</a></p>
 </div>
 ===================== end of hidden research section ===================== -->
 
-<div class="sec">
+<div class="sec" id="cv-edu">
   <b>Education</b>
   <ul>
   <li>Art Students League of New York, present.</li>
@@ -344,6 +349,10 @@ IG: <a href="https://www.instagram.com/maxojkb" target="_blank">@maxojkb</a></p>
 </div>
 
 <div id="startmenu"><div class="band"><b>maxojkb</b>99</div><ul>
+  <li data-app="bio"><span class="ic"></span>bio.txt</li>
+  <li data-app="wcv"><span class="ic"></span>writing_cv.txt</li>
+  <li data-app="acv"><span class="ic"></span>visual_art_cv.txt</li>
+  <hr>
   <li data-app="me"><span class="ic">📷</span>me</li>
   <li data-app="moto"><span class="ic">🏍️</span>motorcycles</li>
   <li data-app="photo"><span class="ic">🎞️</span>photography</li>
@@ -429,7 +438,7 @@ var ICON_SVG = {
           '<circle cx="16" cy="16" r="2" fill="#fff" stroke="#555" stroke-width=".8"/>' +
           '<path d="M8 9 A11 11 0 0 1 16 5" stroke="#fff" stroke-width="1.5" fill="none" opacity=".9"/></svg>'
 };
-function iconFor(app){ return app === "fm" ? ICON_SVG.cd : app === "reading" ? ICON_SVG.txt : ICON_SVG.folder; }
+function iconFor(app){ return app === "fm" ? ICON_SVG.cd : /^(reading|bio|wcv|acv)$/.test(app) ? ICON_SVG.txt : ICON_SVG.folder; }
 
 // ---------- window manager ----------
 var Z = 100, N = 0, wins = [];
@@ -475,7 +484,7 @@ function addGrip(w){                 // bottom-right corner handle; works with t
   });
   g.addEventListener("pointerup", function(){ g.onpointermove = null; });
 }
-function closeWin(w){ w.remove(); wins = wins.filter(function(x){ return x !== w; }); drawTasks(); }
+function closeWin(w){ if (w._app && typeof DOCS !== "undefined" && DOCS[w._app]){ var op = document.getElementById("oldpage"); w.querySelectorAll(".body.doc > *").forEach(function(n){ op.appendChild(n); }); } w.remove(); wins = wins.filter(function(x){ return x !== w; }); drawTasks(); }
 function maxi(w){
   if (w._prev){ Object.assign(w.style, w._prev); w._prev = null; return; }
   w._prev = { left: w.style.left, top: w.style.top, width: w.style.width, height: w.style.height };
@@ -902,7 +911,7 @@ addEventListener("resize", homeLayout);
 function openApp(key){
   var open = wins.filter(function(x){ return x._app === key; })[0];
   if (open){ open.classList.remove("min"); front(open); return open; }
-  var w = key === "fm" ? openPlayer() : key === "reading" ? openReading() : key === "thanks" ? openThanks() : openGallery(key);
+  var w = DOCS[key] ? openDoc(key) : key === "fm" ? openPlayer() : key === "reading" ? openReading() : key === "thanks" ? openThanks() : openGallery(key);
   if (!w) return null;
   if (key === "me" || key === "fm"){ watchMoves(w); homeLayout(); }
   if (key === "fm") w._fit = homeLayout;
@@ -956,6 +965,7 @@ if (!playlistId(SPOTIFY_PLAYLIST)) menu.querySelector('[data-app="fm"]').style.d
 // ---------- desktop icons ----------
 // tap / click to open, drag to move. they start scattered in the space under the contact info.
 var ICONS = [
+  ["bio", "bio.txt"], ["wcv", "writing_cv.txt"], ["acv", "visual_art_cv.txt"],
   ["me", "me"], ["moto", "motorcycles"], ["photo", "photography"], ["animals", "beasts and critters"],
   ["trailcam", "motorcycle gopro vids"], ["art", "art i like"], ["reading", "reading_list.txt"], ["fm", "maxojkb.fm"]
 ];
@@ -997,6 +1007,18 @@ function layoutIcons(){
 layoutIcons(); addEventListener("resize", layoutIcons);
 
 // ---------- on arrival: photos of me + the player ----------
+var DOCS = {
+  bio: ["bio.txt",               ["bio-p", "bio-card", "cv-edu"], 520, 420],
+  wcv: ["writing_cv.txt",        ["cv-writing"],                  600, 560],
+  acv: ["visual_art_cv.txt",     ["cv-art"],                      560, 600]
+};
+function openDoc(key){
+  var d = DOCS[key], body = document.createElement("div"); body.className = "body doc";
+  d[1].forEach(function(id){ body.appendChild(document.getElementById(id)); });   // moved, not copied, so clicks still work
+  var w = makeWin(d[0] + " - Notepad", body, null);
+  w._app = key; place(w, d[2], d[3]);
+  return w;
+}
 function openNote(){
   var body = document.createElement("div"); body.className = "body note";
   body.innerHTML = '<p>Maxime Kawawa-Beaudan</p><p>American writer &amp; researcher (b. 1999, New York, NY)</p>' +

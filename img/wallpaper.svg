@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- original wallpaper for maxojkb.com: layered ridges at golden hour -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d86b0"/>
+      <stop offset="0.55" stop-color="#b9c7cf"/>
+      <stop offset="0.8" stop-color="#f1cf9b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.56" r="0.35">
+      <stop offset="0" stop-color="#fff1c9" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#fff1c9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#glow)"/>
+  <circle cx="1250" cy="560" r="34" fill="#fff4d8"/>
+  <path d="M0 560 L120 520 L230 545 L360 470 L470 515 L600 480 L720 530 L850 455 L990 520 L1120 490 L1260 540 L1400 470 L1520 510 L1600 490 L1600 1000 L0 1000Z" fill="#8193a6" opacity="0.75"/>
+  <path d="M0 640 C200 590 330 600 480 630 S800 690 1000 620 S1370 560 1600 610 L1600 1000 L0 1000Z" fill="#6f8a55"/>
+  <path d="M0 760 C180 700 420 690 640 740 S1050 820 1260 760 S1500 700 1600 720 L1600 1000 L0 1000Z" fill="#55723c"/>
+  <path d="M0 880 C260 820 520 840 760 880 S1240 950 1600 860 L1600 1000 L0 1000Z" fill="#3c5528"/>
+</svg>
