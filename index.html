@@ -1097,8 +1097,9 @@ function openDoc(key){
 }
 function openNote(){
   var body = document.createElement("div"); body.className = "body note";
-  body.innerHTML = '<p>Maxime Kawawa-Beaudan</p><p>Writer &amp; researcher</p><p>b. 1999, New York, NY</p>' +
-                   '<p><a href="mailto:maxojkb@proton.me">maxojkb@proton.me</a></p>';
+  body.innerHTML = '<p>Maxime Kawawa-Beaudan<br>b. 1999, New York, NY</p>' +
+                   '<p>Writer &amp; researcher</p>' +
+                   '<p>E: <a href="mailto:maxojkb@proton.me">maxojkb@proton.me</a><br>IG: <a href="https://www.instagram.com/maxojkb" target="_blank" rel="noopener">@maxojkb</a></p>';
   var w = makeWin("about.txt - Notepad", body, null);
   w._app = "note";
   var wd = Math.min(470, innerWidth - 24), ht = 230;
