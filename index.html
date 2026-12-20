@@ -151,6 +151,14 @@
   /* old-school pointing-hand cursor everywhere (img/cursor-hand.png; 5 0 = the fingertip) */
   html, body, *, a, button, .bar, .icon, input[type=range] { cursor: url("img/cursor-hand.png") 5 0, pointer !important; }
   .rsz { cursor: nwse-resize !important; }
+  /* ---------- desktop branch: an empty 98 desktop ---------- */
+  body { background: #008080; margin: 0; overflow: hidden; }
+  #desk { position: fixed; left: 0; top: 0; right: 0; bottom: 30px; height: auto !important; max-width: none !important; margin: 0; }
+  .icon .l { color: #fff; }
+  .icon.sel .l { color: #fff; }
+  .body.note { display: block; padding: 14px 18px; font: 18px/1.45 "Times New Roman", Times, serif; color: #000; overflow: auto; }
+  .body.note p { margin: 0; }
+  .body.note a { color: #0000ee; }
 </style>
 <script type="application/ld+json">
 {
@@ -242,12 +250,16 @@
 </script>
 </head>
 <body>
+<div id="desk"></div>
+
+<!-- the old page, hidden on this branch (kept so it is easy to bring back) -->
+<div id="oldpage" hidden>
 
 <p><b>Maxime Kawawa-Beaudan</b> (b. 1999, New York, NY) is a writer of fiction and essays based in New York. His work has appeared in Glimmer Train and Expat Press. He was a National YoungArts Foundation finalist in writing and won Glimmer Train’s Short Story Award for New Writers. In his free time he enjoys <a href="#" data-g="moto">riding motorcycles</a>, <a href="#" data-g="photo">taking photos of friends</a>, and <a href="#" data-g="animals">befriending stray animals</a>.</p>
 <p class="card">E: <a href="mailto:maxojkb@proton.me">maxojkb@proton.me</a><br>
 IG: <a href="https://www.instagram.com/maxojkb" target="_blank">@maxojkb</a></p>
 
-<div id="desk"></div>
+
 
 <!-- ===================== WRITING ===================== -->
 <div class="sec">
@@ -328,6 +340,8 @@ IG: <a href="https://www.instagram.com/maxojkb" target="_blank">@maxojkb</a></p>
 <!-- ===================== SIGN-OFF: a window that lives at the bottom of the page ===================== -->
 <div class="sec" id="signoff-spot"></div>
 
+
+</div>
 
 <div id="startmenu"><div class="band"><b>maxojkb</b>99</div><ul>
   <li data-app="me"><span class="ic">📷</span>me</li>
@@ -903,7 +917,9 @@ function openThanks(){
   var img = new Image(); img.src = "img/thanks.jpg"; img.alt = "handwritten note: thanks for stopping by! — Maxime";
   body.appendChild(img);
   var w = makeWin("thanks.jpg", body, null);
-  w._app = "thanks"; w.classList.add("pagewin");
+  w._app = "thanks";
+  if (document.getElementById("oldpage")){ place(w, 460, Math.round(448 * THANKS_RATIO + 34)); return w; }
+  w.classList.add("pagewin");
   watchMoves(w);
   w._place = function(){
     if (w._moved || !w.isConnected) return;
@@ -930,7 +946,7 @@ menu.onclick = function(e){
   var li = e.target.closest("li"); if (!li) return;
   setMenu(false);
   if (li.dataset.app === "close") wins.slice().forEach(closeWin);
-  else if (li.dataset.app === "thanks") showSignoff();
+  else if (li.dataset.app === "thanks") openApp("thanks");
   else openApp(li.dataset.app);
 };
 document.addEventListener("click", function(){ if (menu.classList.contains("on")) setMenu(false); });
@@ -971,23 +987,28 @@ ICONS.forEach(function(d, k){
 });
 document.addEventListener("click", function(){ icons.forEach(function(x){ x.classList.remove("sel"); }); });
 function layoutIcons(){
-  var w = desk.clientWidth, cols = Math.max(3, Math.min(icons.length, Math.floor(w / 86)));
-  var rows = Math.ceil(icons.length / cols), cell = w / cols;
-  desk.style.height = (rows * 92 + 16) + "px";
+  var rows = Math.max(1, Math.floor((desk.clientHeight - 16) / 86));
   icons.forEach(function(el, n){
     if (el._moved) return;
-    var j = JITTER[el._k % JITTER.length];
-    el.style.left = Math.max(0, Math.min(w - 78, (n % cols) * cell + (cell - 78) / 2 + j[0])) + "px";
-    el.style.top  = (Math.floor(n / cols) * 92 + j[1]) + "px";
+    el.style.left = (8 + Math.floor(n / rows) * 86) + "px";
+    el.style.top  = (10 + (n % rows) * 86) + "px";
   });
 }
 layoutIcons(); addEventListener("resize", layoutIcons);
 
 // ---------- on arrival: photos of me + the player ----------
-openApp("thanks");
-var meWin = openApp("me");
-openApp("fm");
-if (meWin) front(meWin);          // photos of me on top; the player waits behind it
+function openNote(){
+  var body = document.createElement("div"); body.className = "body note";
+  body.innerHTML = '<p>Maxime Kawawa-Beaudan</p><p>American writer &amp; researcher (b. 1999, New York, NY)</p>' +
+                   '<p><a href="mailto:maxojkb@proton.me">maxojkb@proton.me</a></p>';
+  var w = makeWin("maxime.txt - Notepad", body, null);
+  w._app = "note";
+  var wd = Math.min(470, innerWidth - 24), ht = 170;
+  Object.assign(w.style, { width: wd + "px", height: ht + "px",
+    left: Math.max(innerWidth < 600 ? 12 : 110, (innerWidth - wd) / 2) + "px", top: Math.max(12, (innerHeight - 30 - ht) / 2 - 40) + "px" });
+  return w;
+}
+openNote();
 drawTasks();
 </script>
 </body>
