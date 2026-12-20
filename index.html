@@ -415,7 +415,7 @@ function fill(id, list){
     var li = document.createElement("li");
     var a = document.createElement("a");
     a.href = "#"; a.textContent = w[0];
-    a.onclick = function(e){ e.preventDefault(); openImg(w); };
+    a.onclick = function(e){ e.preventDefault(); openImg(w, list); };
     li.appendChild(a);
     li.appendChild(document.createTextNode(" " + w[1] + "."));
     ul.appendChild(li);
@@ -526,27 +526,44 @@ function place(w, wd, ht){
   w.style.top  = Math.max(5, Math.min(vh - ht - 5, (vh - ht) / 2 - 70 + off)) + "px";
 }
 
-function openImg(work){
+function openImg(work, list, start){
+  list = list || [work];
+  var i = list.indexOf(work); if (i < 0) i = start || 0;
   var body = document.createElement("div"); body.className = "body";
-  var img = new Image(); img.src = src(work[2]); img.alt = work[0];
-  body.appendChild(img);
-  var shop = work[3] || "", orig = work[4] !== false;   // every original is available unless marked false
-  var subj = "Inquiry: " + work[0];
-  var mail = "Hi Maxime,\n\nI'm interested in purchasing the original work:\n\n  " + work[0] + "\n  " +
-             work[1].replace(/″/g, '"') + "\n\nCould you let me know if it's still available and the asking price?\n\nThank you,\n[Your name]";
+  var img = new Image(); body.appendChild(img);
   var btns = document.createElement("div"); btns.className = "btns";
-  btns.innerHTML =
-    (shop ? '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://maxojkb.myshopify.com/products/' + shop + '">Buy Print</a>'
-          : '<span class="btn ghost" title="no prints yet">Buy Print</span>') +
-    (orig ? '<a class="btn" href="mailto:maxojkb@proton.me?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(mail) + '">Own the Original</a>'
-          : '<span class="btn ghost">Inquire</span>');
-  var w = makeWin(fname(work[0]) + ".jpg", body, work[0] + " — " + work[1], { buttons: btns });
+  var nav = list.length > 1 ? '<span class="count"></span><a href="#" class="btn nav">' + G_BACK + ' Back</a><a href="#" class="btn nav">Next ' + G_PLAY + '</a>' : '';
+  btns.innerHTML = nav + '<span class="buy"></span>';
+  var w = makeWin("", body, " ", { buttons: btns });
+  var status = w.querySelector(".status");
   place(w, 420, 540);
-  img.onload = function(){ // size the window to the picture, within reason
+  function show(n){
+    i = (n + list.length) % list.length;
+    var wk = list[i], shop = wk[3] || "", orig = wk[4] !== false;   // every original is available unless marked false
+    var mail = "Hi Maxime,\n\nI'm interested in purchasing the original work:\n\n  " + wk[0] + "\n  " +
+               wk[1].replace(/″/g, '"') + "\n\nCould you let me know if it's still available and the asking price?\n\nThank you,\n[Your name]";
+    btns.querySelector(".buy").innerHTML =
+      (shop ? '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://maxojkb.myshopify.com/products/' + shop + '">Buy Print</a>'
+            : '<span class="btn ghost" title="no prints yet">Buy Print</span>') +
+      (orig ? '<a class="btn" href="mailto:maxojkb@proton.me?subject=' + encodeURIComponent("Inquiry: " + wk[0]) + '&body=' + encodeURIComponent(mail) + '">Own the Original</a>'
+            : '<span class="btn ghost">Inquire</span>');
+    img.src = src(wk[2]); img.alt = wk[0];
+    if (list.length > 1){ var nx = new Image(); nx.src = src(list[(i + 1) % list.length][2]); btns.querySelector(".count").textContent = (i + 1) + " of " + list.length; }
+    w.querySelector(".t").textContent = w._title = fname(wk[0]) + ".jpg";
+    status.textContent = wk[0] + " — " + wk[1];
+    shown = []; drawTasks();   // so the taskbar button shows the new name
+  }
+  var b = btns.querySelectorAll("a.nav");
+  if (b.length){ b[0].onclick = function(e){ e.preventDefault(); show(i - 1); }; b[1].onclick = function(e){ e.preventDefault(); show(i + 1); }; }
+  w._step = show; w._idx = function(){ return i; };
+  img.onload = function(){ // size the window to the picture, within reason (only the first time; after that it stays put)
+    if (w._sized) return; w._sized = true;
     var r = img.naturalWidth / img.naturalHeight, h = Math.min(520, innerHeight - 140), wd = h * r + 12;
     if (wd > 640){ wd = 640; h = (wd - 12) / r; }
-    w.style.width = Math.min(wd, innerWidth - 20) + "px"; w.style.height = (h + 86) + "px";
+    w.style.width = Math.min(Math.max(wd, list.length > 1 ? 470 : 0), innerWidth - 20) + "px"; w.style.height = (h + 86) + "px";
   };
+  show(i);
+  return w;
 }
 function openTxt(title, text){
   var body = document.createElement("div"); body.className = "body txt";
@@ -739,7 +756,7 @@ function openWorksFolder(key){
     f.onclick = function(e){
       e.stopPropagation();
       body.querySelectorAll(".file").forEach(function(x){ x.classList.toggle("sel", x === f); });
-      openImg(work);
+      openImg(work, list);
     };
     body.appendChild(f);
   });
