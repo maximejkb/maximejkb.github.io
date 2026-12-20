@@ -154,6 +154,9 @@
   .rsz { cursor: nwse-resize !important; }
   /* ---------- desktop branch: an empty 98 desktop ---------- */
   body { background: #fff; margin: 0; overflow: hidden; }
+  /* small photo in the middle of the white desktop (img/desktop-center.jpg) */
+  #desk { background: url("img/desktop-center.jpg") center / 160px auto no-repeat; }
+  @media (max-width: 600px) { #desk { background-size: 120px auto; } }
   /* photo wallpaper instead: body { background: #6f9fc4 url("img/desktop.jpg") center / cover no-repeat fixed; } */
   #desk { position: fixed; left: 0; top: 0; right: 0; bottom: 30px; height: auto !important; max-width: none !important; margin: 0; }
   .icon .l { color: #000; }
