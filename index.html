@@ -366,15 +366,15 @@ IG: <a href="https://www.instagram.com/maxojkb" target="_blank">@maxojkb</a></p>
   <li data-app="paintings"><span class="ic"></span>paintings</li>
   <li data-app="sketches"><span class="ic"></span>sketches</li>
   <hr>
-  <li data-app="me"><span class="ic">📷</span>me</li>
-  <li data-app="moto"><span class="ic">🏍️</span>motorcycles</li>
+  <!-- hidden for now: <li data-app="me"><span class="ic">📷</span>me</li> -->
+  <!-- hidden for now: <li data-app="moto"><span class="ic">🏍️</span>motorcycles</li> -->
   <li data-app="photo"><span class="ic">🎞️</span>photography</li>
-  <li data-app="animals"><span class="ic">🐈</span>beasts and critters</li>
-  <li data-app="trailcam"><span class="ic">🎥</span>motorcycle gopro vids</li>
+  <!-- hidden for now: <li data-app="animals"><span class="ic">🐈</span>beasts and critters</li> -->
+  <!-- hidden for now: <li data-app="trailcam"><span class="ic">🎥</span>motorcycle gopro vids</li> -->
   <hr>
-  <li data-app="art"><span class="ic">🖼️</span>art i like</li>
+  <!-- hidden for now: <li data-app="art"><span class="ic">🖼️</span>art i like</li> -->
   <li data-app="reading"><span class="ic">📚</span>reading_list.txt</li>
-  <li data-app="fm"><span class="ic">♫</span>maxojkb.fm</li>
+  <!-- hidden for now: <li data-app="fm"><span class="ic">♫</span>maxojkb.fm</li> -->
   <hr>
   <li data-app="thanks"><span class="ic">✉️</span>thanks.jpg</li>
   <li data-app="close"><span class="ic">✕</span>close all windows</li>
@@ -1040,14 +1040,17 @@ menu.onclick = function(e){
 };
 document.addEventListener("click", function(){ if (menu.classList.contains("on")) setMenu(false); });
 menu.querySelectorAll("li[data-app]").forEach(function(li){ if (li.dataset.app !== "close" && li.dataset.app !== "thanks") li.querySelector(".ic").innerHTML = iconFor(li.dataset.app); });
-if (!playlistId(SPOTIFY_PLAYLIST)) menu.querySelector('[data-app="fm"]').style.display = "none";
+var fmItem = menu.querySelector('[data-app="fm"]');
+if (fmItem && !playlistId(SPOTIFY_PLAYLIST)) fmItem.style.display = "none";
 
 // ---------- desktop icons ----------
 // tap / click to open, drag to move. they start scattered in the space under the contact info.
 var ICONS = [
   ["info", "info.txt"], ["paintings", "paintings"], ["sketches", "sketches"],
-  ["me", "me"], ["moto", "motorcycles"], ["photo", "photography"], ["animals", "beasts and critters"],
-  ["trailcam", "motorcycle gopro vids"], ["art", "art i like"], ["reading", "reading_list.txt"], ["fm", "maxojkb.fm"]
+  ["photo", "photography"], ["reading", "reading_list.txt"]
+  // hidden for now -- move any of these back up into the list above to show it again:
+  // ["me", "me"], ["moto", "motorcycles"], ["animals", "beasts and critters"],
+  // ["trailcam", "motorcycle gopro vids"], ["art", "art i like"], ["fm", "maxojkb.fm"]
 ];
 var JITTER = [[4, 10], [-6, 22], [8, 0], [-2, 16], [10, 6], [-8, 18], [2, 2], [6, 20]];   // fixed, so it looks scattered, not gridded
 var desk = document.getElementById("desk"), icons = [];
@@ -1088,7 +1091,7 @@ layoutIcons(); addEventListener("resize", layoutIcons);
 
 // ---------- on arrival: photos of me + the player ----------
 var DOCS = {
-  info: ["info.txt", ["bio-p", "bio-p2", "cv-writing", "cv-exh", "cv-edu"], 600, 600]
+  info: ["info.txt", ["bio-p", "cv-writing", "cv-exh", "cv-edu"], 600, 600]
 };
 function openDoc(key){
   var d = DOCS[key], body = document.createElement("div"); body.className = "body doc";
