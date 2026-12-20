@@ -1,0 +1,11 @@
+// writing resources -- shows up on the desktop as writing_resources.txt.
+// same format as reading.txt. lines starting with // are ignored. titles follow MLA:
+//   *Title*, Author        -> italic: books, plays, long poems, films
+//   "Title," Author        -> quotes: stories, essays, short poems, articles, videos
+// add a link and/or a note after a |   (both optional):
+//   *Title*, Author | https://link | why it helped
+//   *Title*, Author | why it helped          <- a note with no link works too
+// # a heading     > a paragraph of text     --- a dividing line
+//
+// nothing below this line yet -- add your entries here.
+

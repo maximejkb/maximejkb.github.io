@@ -378,7 +378,8 @@ IG: <a href="https://www.instagram.com/maxojkb" target="_blank">@maxojkb</a></p>
   <!-- hidden for now: <li data-app="trailcam"><span class="ic">🎥</span>motorcycle gopro vids</li> -->
   <hr>
   <!-- hidden for now: <li data-app="art"><span class="ic">🖼️</span>art i like</li> -->
-  <li data-app="reading"><span class="ic">📚</span>reading_list.txt</li>
+  <li data-app="reading"><span class="ic">📚</span>reading_reccs.txt</li>
+  <li data-app="wres"><span class="ic">📚</span>writing_resources.txt</li>
   <li data-app="fm"><span class="ic">♫</span>maxojkb.fm</li>
   <hr>
   <li data-app="thanks"><span class="ic">✉️</span>thanks.jpg</li>
@@ -456,7 +457,7 @@ var ICON_SVG = {
           '<circle cx="16" cy="16" r="2" fill="#fff" stroke="#555" stroke-width=".8"/>' +
           '<path d="M8 9 A11 11 0 0 1 16 5" stroke="#fff" stroke-width="1.5" fill="none" opacity=".9"/></svg>'
 };
-function iconFor(app){ return app === "fm" ? ICON_SVG.cd : /^(reading|info)$/.test(app) ? ICON_SVG.txt : ICON_SVG.folder; }
+function iconFor(app){ return app === "fm" ? ICON_SVG.cd : /^(reading|wres|info)$/.test(app) ? ICON_SVG.txt : ICON_SVG.folder; }
 
 // ---------- window manager ----------
 var Z = 100, N = 0, wins = [];
@@ -804,13 +805,14 @@ function openFolder(key){
 // edit reading.txt (next to this page). format:
 //   # books                         <- a heading
 //   Title, Author | https://link | why you like it      <- link and note are optional
-function openReading(){
+function openReading(file, title, key){
+  file = file || "reading.txt"; title = title || "reading_reccs.txt"; key = key || "reading";
   var body = document.createElement("div"); body.className = "body list";
   body.textContent = "loading…";
-  var w = makeWin("reading_list.txt", body, null);
-  w._app = "reading";
+  var w = makeWin(title, body, null);
+  w._app = key;
   place(w, 440, 560);
-  fetch("reading.txt").then(function(r){ return r.ok ? r.text() : ""; }).catch(function(){ return ""; }).then(function(t){
+  fetch(file).then(function(r){ return r.ok ? r.text() : ""; }).catch(function(){ return ""; }).then(function(t){
     body.innerHTML = "";
     var ul = null, any = false;
     t.split("\n").forEach(function(line){
@@ -996,7 +998,7 @@ addEventListener("resize", homeLayout);
 function openApp(key){
   var open = wins.filter(function(x){ return x._app === key; })[0];
   if (open){ open.classList.remove("min"); front(open); return open; }
-  var w = DOCS[key] ? openDoc(key) : key === "fm" ? openPlayer() : key === "reading" ? openReading() : key === "thanks" ? openThanks() : openFolder(key);
+  var w = DOCS[key] ? openDoc(key) : key === "fm" ? openPlayer() : key === "reading" ? openReading() : key === "wres" ? openReading("writing_resources.txt", "writing_resources.txt", "wres") : key === "thanks" ? openThanks() : openFolder(key);
   if (!w) return null;
   if (key === "fm"){ watchMoves(w); homeLayout(); }
   if (key === "fm") w._fit = homeLayout;
@@ -1052,7 +1054,7 @@ if (fmItem && !playlistId(SPOTIFY_PLAYLIST)) fmItem.style.display = "none";
 // tap / click to open, drag to move. they start scattered in the space under the contact info.
 var ICONS = [
   ["info", "info.txt"], ["paintings", "paintings"], ["sketches", "sketches"],
-  ["photo", "photography"], ["reading", "reading_list.txt"], ["fm", "maxojkb.fm"]
+  ["photo", "photography"], ["reading", "reading_reccs.txt"], ["wres", "writing_resources.txt"], ["fm", "maxojkb.fm"]
   // hidden for now -- move any of these back up into the list above to show it again:
   // ["me", "me"], ["moto", "motorcycles"], ["animals", "beasts and critters"],
   // ["trailcam", "motorcycle gopro vids"], ["art", "art i like"]

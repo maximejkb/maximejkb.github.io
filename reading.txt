@@ -1,4 +1,4 @@
-// reading list -- shows up in the start menu under "reading list".
+// reading list -- shows up on the desktop as reading_reccs.txt.
 // lines starting with // are ignored. titles follow MLA:
 //   *Title*, Author        -> italic: books, plays, long poems, films
 //   "Title," Author        -> quotes: stories, essays, short poems, articles, videos
