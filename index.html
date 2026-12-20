@@ -165,6 +165,13 @@
   .body.doc .sec { margin-top: 0; max-width: none; }
   .body.doc .sec + .sec { margin-top: 22px; }
   .body.doc ul { padding-left: 22px; }
+  .body.folder { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px 4px; padding: 8px; overflow: auto; background: #fff; }
+  .body.folder .file { width: 92px; text-align: center; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .body.folder .th { display: block; width: 76px; height: 76px; margin: 0 auto 3px; border: 1px solid #808080; background: #fff; padding: 2px; box-sizing: border-box; }
+  .body.folder .th img, .body.folder .th video { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; display: block; pointer-events: none; background: #000; }
+  .body.folder .l { display: inline-block; padding: 0 2px; font-size: 11px; color: #000; word-break: break-all; }
+  .body.folder .file.sel .l { background: #000080; color: #fff; }
+  .body.folder .file.sel .th { outline: 1px dotted #000; }
   .body.doc .sub, .body.doc i { font-style: normal; }   /* Fixedsys has no italics */
   .body.doc .sub { margin: 14px 0 2px; text-decoration: underline; }
   .body.doc b { font-weight: normal; text-transform: uppercase; }
@@ -661,7 +668,8 @@ function videoControls(v){
   return { el: el, reset: function(){ play.innerHTML = G_PLAY; seek.value = 0; vt.textContent = "0:00 / 0:00"; } };
 }
 
-function openGallery(key){
+function openGallery(key, start){
+  start = start || 0;
   var g = GALLERIES[key], i = 0, items = [], done = false, vid = g.kind === "vid";
   var body = document.createElement("div");
   body.className = "body" + (vid ? " vid" : " art");
@@ -714,9 +722,37 @@ function openGallery(key){
   b[1].onclick = function(e){ e.preventDefault(); show(i + 1); };
   w._step = show; w._idx = function(){ return i; };
   label();
-  discover(g, function(it){ items.push(it); if (items.length === 1) show(0); else { label(); if (items.length === 2 && !vid){ var nx = new Image(); nx.src = it.url; } } },
+  discover(g, function(it){ items.push(it); if (items.length === start + 1) show(start); else if (items.length > start + 1) { label(); if (items.length === 2 && !vid){ var nx = new Image(); nx.src = it.url; } } },
               function(){ done = true; if (!items.length) w.querySelector(".t").textContent = g.name + " (empty)"; label(); });
   if (key === "art") place(w, 460, 640); else if (vid) place(w, 600, 480); else place(w, 380, 560);
+  return w;
+}
+
+// ---------- folders: a window of thumbnails; click one to open it in its own window ----------
+function openFolder(key){
+  var g = GALLERIES[key], vid = g.kind === "vid";
+  var body = document.createElement("div"); body.className = "body folder";
+  var w = makeWin(g.name, body, "loading…");
+  w._app = key;
+  var status = w.querySelector(".status"), n = 0;
+  discover(g, function(it){
+    var k = n++, name = decodeURIComponent(it.url.split("/").pop());
+    var f = document.createElement("div"); f.className = "file"; f.title = name;
+    var th = document.createElement("span"); th.className = "th";
+    var m;
+    if (vid){ m = document.createElement("video"); m.muted = true; m.setAttribute("playsinline", ""); m.preload = "metadata"; m.src = it.url + "#t=0.5"; }
+    else { m = new Image(); m.loading = "lazy"; m.alt = ""; m.src = it.url; }
+    th.appendChild(m); f.appendChild(th);
+    var l = document.createElement("span"); l.className = "l"; l.textContent = name; f.appendChild(l);
+    f.onclick = function(e){
+      e.stopPropagation();
+      body.querySelectorAll(".file").forEach(function(x){ x.classList.toggle("sel", x === f); });
+      var v = openGallery(key, k); front(v);
+    };
+    body.appendChild(f);
+    status.textContent = n + " object(s)";
+  }, function(){ status.textContent = n ? n + " object(s)" : "0 object(s) — this folder is empty"; });
+  if (innerWidth < 600) place(w, innerWidth - 20, 440); else place(w, 520, 420);
   return w;
 }
 
@@ -916,7 +952,7 @@ addEventListener("resize", homeLayout);
 function openApp(key){
   var open = wins.filter(function(x){ return x._app === key; })[0];
   if (open){ open.classList.remove("min"); front(open); return open; }
-  var w = DOCS[key] ? openDoc(key) : key === "fm" ? openPlayer() : key === "reading" ? openReading() : key === "thanks" ? openThanks() : openGallery(key);
+  var w = DOCS[key] ? openDoc(key) : key === "fm" ? openPlayer() : key === "reading" ? openReading() : key === "thanks" ? openThanks() : openFolder(key);
   if (!w) return null;
   if (key === "me" || key === "fm"){ watchMoves(w); homeLayout(); }
   if (key === "fm") w._fit = homeLayout;
