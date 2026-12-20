@@ -374,7 +374,7 @@ IG: <a href="https://www.instagram.com/maxojkb" target="_blank">@maxojkb</a></p>
   <hr>
   <!-- hidden for now: <li data-app="art"><span class="ic">🖼️</span>art i like</li> -->
   <li data-app="reading"><span class="ic">📚</span>reading_list.txt</li>
-  <!-- hidden for now: <li data-app="fm"><span class="ic">♫</span>maxojkb.fm</li> -->
+  <li data-app="fm"><span class="ic">♫</span>maxojkb.fm</li>
   <hr>
   <li data-app="thanks"><span class="ic">✉️</span>thanks.jpg</li>
   <li data-app="close"><span class="ic">✕</span>close all windows</li>
@@ -1047,10 +1047,10 @@ if (fmItem && !playlistId(SPOTIFY_PLAYLIST)) fmItem.style.display = "none";
 // tap / click to open, drag to move. they start scattered in the space under the contact info.
 var ICONS = [
   ["info", "info.txt"], ["sketches", "sketches"],
-  ["photo", "photography"], ["reading", "reading_list.txt"]
+  ["photo", "photography"], ["reading", "reading_list.txt"], ["fm", "maxojkb.fm"]
   // hidden for now -- move any of these back up into the list above to show it again:
   // ["paintings", "paintings"], ["me", "me"], ["moto", "motorcycles"], ["animals", "beasts and critters"],
-  // ["trailcam", "motorcycle gopro vids"], ["art", "art i like"], ["fm", "maxojkb.fm"]
+  // ["trailcam", "motorcycle gopro vids"], ["art", "art i like"]
 ];
 var JITTER = [[4, 10], [-6, 22], [8, 0], [-2, 16], [10, 6], [-8, 18], [2, 2], [6, 20]];   // fixed, so it looks scattered, not gridded
 var desk = document.getElementById("desk"), icons = [];
