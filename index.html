@@ -160,6 +160,9 @@
   /* photo wallpaper instead: body { background: #6f9fc4 url("img/desktop.jpg") center / cover no-repeat fixed; } */
   #desk { position: fixed; left: 0; top: 0; right: 0; bottom: 30px; height: auto !important; max-width: none !important; margin: 0; }
   .icon .l { color: #000; }
+  /* labels: centered under the icon even when longer than it; long names wrap like windows */
+  .icon { display: flex; flex-direction: column; align-items: center; }
+  .icon .l { max-width: 124px; white-space: nowrap; text-align: center; }
   .marquee { position: absolute; border: 1px dotted #000; background: rgba(0, 0, 128, .08); pointer-events: none; z-index: 1; }
   #desk { touch-action: none; user-select: none; -webkit-user-select: none; }
   .icon.sel .l { color: #fff; }
@@ -1124,7 +1127,7 @@ function layoutIcons(){
   var rows = Math.max(1, Math.floor((desk.clientHeight - 16) / 86));
   icons.forEach(function(el, n){
     if (el._moved) return;
-    el.style.left = (8 + Math.floor(n / rows) * 86) + "px";
+    el.style.left = (24 + Math.floor(n / rows) * 120) + "px";
     el.style.top  = (10 + (n % rows) * 86) + "px";
   });
 }
