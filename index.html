@@ -160,6 +160,8 @@
   /* photo wallpaper instead: body { background: #6f9fc4 url("img/desktop.jpg") center / cover no-repeat fixed; } */
   #desk { position: fixed; left: 0; top: 0; right: 0; bottom: 30px; height: auto !important; max-width: none !important; margin: 0; }
   .icon .l { color: #000; }
+  .marquee { position: absolute; border: 1px dotted #000; background: rgba(0, 0, 128, .08); pointer-events: none; z-index: 1; }
+  #desk { touch-action: none; user-select: none; -webkit-user-select: none; }
   .icon.sel .l { color: #fff; }
   .body.note { display: block; padding: 6px 8px; font: 13px/1.4 "Lucida Console", Monaco, Menlo, Consolas, "Courier New", monospace; color: #000; overflow: auto; }
   .body.note p { margin: 0 0 1.4em; }   /* a blank line between lines */
@@ -1081,7 +1083,41 @@ ICONS.forEach(function(d, k){
     if (!dragged) openApp(d[0]);
   });
 });
-document.addEventListener("click", function(){ icons.forEach(function(x){ x.classList.remove("sel"); }); });
+var justBoxed = false;
+document.addEventListener("click", function(){
+  if (justBoxed){ justBoxed = false; return; }        // a drag-select just ended: keep what it selected
+  icons.forEach(function(x){ x.classList.remove("sel"); });
+});
+
+// ---------- drag on the empty desktop to draw a selection box ----------
+(function(){
+  var box = null, sx, sy;
+  desk.addEventListener("pointerdown", function(e){
+    if (e.target !== desk || e.button > 0) return;     // only on the bare background
+    e.preventDefault();
+    sx = e.clientX; sy = e.clientY;
+    box = document.createElement("div"); box.className = "marquee"; desk.appendChild(box);
+    desk.setPointerCapture(e.pointerId);
+    icons.forEach(function(x){ x.classList.remove("sel"); });
+  });
+  desk.addEventListener("pointermove", function(e){
+    if (!box) return;
+    var r = desk.getBoundingClientRect();
+    var x1 = Math.min(sx, e.clientX), y1 = Math.min(sy, e.clientY), x2 = Math.max(sx, e.clientX), y2 = Math.max(sy, e.clientY);
+    Object.assign(box.style, { left: (x1 - r.left) + "px", top: (y1 - r.top) + "px", width: (x2 - x1) + "px", height: (y2 - y1) + "px" });
+    icons.forEach(function(ic){
+      var b = ic.getBoundingClientRect();
+      ic.classList.toggle("sel", b.right > x1 && b.left < x2 && b.bottom > y1 && b.top < y2);
+    });
+  });
+  function end(e){
+    if (!box) return;
+    if (box.offsetWidth + box.offsetHeight > 4) justBoxed = true;
+    box.remove(); box = null;
+  }
+  desk.addEventListener("pointerup", end);
+  desk.addEventListener("pointercancel", end);
+})();
 function layoutIcons(){
   var rows = Math.max(1, Math.floor((desk.clientHeight - 16) / 86));
   icons.forEach(function(el, n){
