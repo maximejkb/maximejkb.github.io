@@ -7,5 +7,25 @@
 //   *Title*, Author | why it helped          <- a note with no link works too
 // # a heading     > a paragraph of text     --- a dividing line
 //
-// nothing below this line yet -- add your entries here.
 
+# Inspo resources
+my Pinterest board of freewrite images | https://www.pinterest.com/maxojkb/maxojkb-freewrite-prompts/
+*radio aporee ::: maps* | https://aporee.org/maps/ | a collection of field recordings from around the world
+*WindowSwap* | https://www.window-swap.com/
+
+# Tips on craft
+"Red Flags in Short Story Submissions," Devon Halliday | https://devonhalliday.substack.com/p/red-flags-in-short-story-submissions | a list of tips for writing short stories from a reviewer
+"All 178 Notes I Took on Writing Fiction," Cristin White | https://cristinwhite.substack.com/p/all-178-notes-i-took-on-writing-fiction | a list of MFA tips from a writer
+"Proper Manuscript Format," William Shunn | https://www.shunn.net/format/classic/ | the standard short story manuscript format
+*The Art of Dramatic Writing*, Lajos Egri | a book on playwriting that helped me write dialogue
+*The Anatomy of Story*, John Truby | a book about the structural elements of storytelling
+*On Writing*, Stephen King | on the writing life, with some tips on craft
+*Letters to a Young Writer*, Colum McCann | on the writing life, more like spiritual advice
+*Several Short Sentences about Writing*, Verlyn Klinkenborg | very practical advice about craft; concrete tips
+*Writing Tools*, Roy Clark
+*The War of Art*, Steven Pressfield
+
+# Career advice
+a guide to freelance pitching | https://docs.google.com/document/d/1HiKWkOgCblPVQK9tAsuM9wD1rlSz3MTPu8wXiz_sPJA/edit?tab=t.0
+"2026 Literary Magazine Ranking: Nonfiction," Clifford Garstang | https://cliffordgarstang.com/2026-literary-magazine-ranking-nonfiction/ | a list of lit mags
+"How to Do Great Work," Paul Graham | https://paulgraham.com/greatwork.html | a classic essay
