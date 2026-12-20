@@ -1097,11 +1097,11 @@ function openDoc(key){
 }
 function openNote(){
   var body = document.createElement("div"); body.className = "body note";
-  body.innerHTML = '<p>Maxime Kawawa-Beaudan</p><p>b. 1999, New York, NY</p>' +
+  body.innerHTML = '<p>Maxime Kawawa-Beaudan</p><p>Writer &amp; researcher</p><p>b. 1999, New York, NY</p>' +
                    '<p><a href="mailto:maxojkb@proton.me">maxojkb@proton.me</a></p>';
   var w = makeWin("about.txt - Notepad", body, null);
   w._app = "note";
-  var wd = Math.min(470, innerWidth - 24), ht = 190;
+  var wd = Math.min(470, innerWidth - 24), ht = 230;
   Object.assign(w.style, { width: wd + "px", height: ht + "px",
     left: Math.max(innerWidth < 600 ? 12 : 110, (innerWidth - wd) / 2) + "px", top: Math.max(12, (innerHeight - 30 - ht) / 2 - 40) + "px" });
   return w;
