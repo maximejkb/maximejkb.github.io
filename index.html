@@ -959,7 +959,7 @@ function openPlayer(){
 // windows keep following this layout as the browser resizes, until the visitor moves them
 function homeLayout(){
   var W = innerWidth, H = innerHeight - 30;          // 30 = taskbar
-  var me = wins.filter(function(x){ return x._app === "me"; })[0];
+  var me = null;   // desktop branch: "me" is an ordinary folder now
   var p  = wins.filter(function(x){ return x._app === "fm"; })[0];
   var ph = p ? (p.classList.contains("min") ? PLAYER_MIN_H : PLAYER_H) : 0;
   function put(win, r){ Object.assign(win.style, { left: r[0] + "px", top: r[1] + "px", width: r[2] + "px", height: r[3] + "px" }); }
@@ -991,7 +991,7 @@ function openApp(key){
   if (open){ open.classList.remove("min"); front(open); return open; }
   var w = DOCS[key] ? openDoc(key) : key === "fm" ? openPlayer() : key === "reading" ? openReading() : key === "thanks" ? openThanks() : openFolder(key);
   if (!w) return null;
-  if (key === "me" || key === "fm"){ watchMoves(w); homeLayout(); }
+  if (key === "fm"){ watchMoves(w); homeLayout(); }
   if (key === "fm") w._fit = homeLayout;
   return w;
 }
