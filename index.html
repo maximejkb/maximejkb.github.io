@@ -160,14 +160,18 @@
   /* photo wallpaper instead: body { background: #6f9fc4 url("img/desktop.jpg") center / cover no-repeat fixed; } */
   #desk { position: fixed; left: 0; top: 0; right: 0; bottom: 30px; height: auto !important; max-width: none !important; margin: 0; }
   .icon .l { color: #000; }
-  /* connect.exe: a little black console that greets the visitor */
-  .body.cmd { display: block; background: #000; color: #c0c0c0; padding: 6px 8px; overflow: auto;
-              font: 13px/1.4 "Lucida Console", Monaco, Menlo, Consolas, "Courier New", monospace; white-space: pre-wrap; }
-  .body.cmd .cur { display: inline-block; width: 8px; height: 13px; background: #c0c0c0; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
-  @keyframes blink { 50% { opacity: 0; } }
   /* labels: centered under the icon even when longer than it; long names wrap like windows */
   .icon { display: flex; flex-direction: column; align-items: center; }
   .icon .l { max-width: 124px; white-space: nowrap; text-align: center; }
+  /* ghost freewrites: faint text that types itself onto the white desktop (freewrites.txt) */
+  .ghost { position: absolute; max-width: 360px; pointer-events: none; z-index: 0;
+           font: 15px/1.5 "Times New Roman", Times, serif; color: #9a9a9a; white-space: pre-wrap;
+           transition: opacity 2.5s ease, color 2.5s ease; }
+  .ghost.old { color: #c8c8c8; }
+  .ghost.gone { opacity: 0; }
+  .ghost .caret { display: inline-block; width: 1px; height: 1em; background: #9a9a9a; vertical-align: -2px; animation: gblink 1.1s steps(1) infinite; }
+  @keyframes gblink { 50% { opacity: 0; } }
+  @media (max-width: 600px) { .ghost { font-size: 13px; max-width: 70vw; } }
   .marquee { position: absolute; border: 1px dotted #000; background: rgba(0, 0, 128, .08); pointer-events: none; z-index: 1; }
   #desk { touch-action: none; user-select: none; -webkit-user-select: none; }
   .icon.sel .l { color: #fff; }
@@ -1163,46 +1167,63 @@ function openNote(){
 }
 openNote();
 
-// ---------- connect.exe: after the page loads, a console says hi with the visitor's own IP ----------
-// the IP and rough location come from get.geojs.io (free, no key) and are only shown to the visitor; nothing is saved or sent anywhere else.
-function openConnect(){
-  var body = document.createElement("div"); body.className = "body cmd";
-  var text = document.createElement("span"), cur = document.createElement("span"); cur.className = "cur";
-  body.appendChild(text); body.appendChild(cur);
-  var w = makeWin("C:\\connect.exe", body, null);
-  w._app = "connect";
-  var wd = Math.min(380, innerWidth - 24), ht = 160;
-  Object.assign(w.style, { width: wd + "px", height: ht + "px",
-    left: Math.max(12, innerWidth - wd - 24) + "px", top: Math.max(12, innerHeight - 30 - ht - 24) + "px" });
-  function type(str, done){                 // types out one character at a time
-    var k = 0;
-    (function step(){
-      if (!w.isConnected) return;
-      text.textContent += str.charAt(k++);
-      if (k < str.length) setTimeout(step, 28); else if (done) done();
-    })();
-  }
-  var ip = null, where = "";
-  var ask = fetch("https://get.geojs.io/v1/ip/geo.json").then(function(r){ return r.json(); })
-    .then(function(j){
-      if (!j) return;
-      ip = j.ip;
-      var place = j.city || j.region || "", far = j.country_code === "US" ? (j.region !== place ? j.region : "") : j.country;
-      where = [place, far].filter(Boolean).join(", ");          // e.g. "Brooklyn, New York" or "Lyon, France"
-    }).catch(function(){});
-  var timeout = new Promise(function(ok){ setTimeout(ok, 4000); });
-  type("C:\\> connect maxojkb.com\nestablishing connection", function(){
-    var dots = 0, tick = setInterval(function(){ if (dots < 3){ text.textContent += "."; dots++; } }, 350);
-    Promise.race([ask, timeout]).then(function(){
-      setTimeout(function(){                // let the dots finish
-        clearInterval(tick); while (dots++ < 3) text.textContent += ".";
-        type("\nconnected.\n\n" + (ip ? "welcome visitor " + ip + (where ? " from " + where : "") : "welcome stranger") + "\n\nC:\\> ");
-      }, 1100);
-    });
+// ---------- ghost freewrites ----------
+// passages from freewrites.txt type themselves onto the desktop, one at a time, in random spots.
+// older ones fade lighter, then disappear, so a few are on screen at once.
+(function(){
+  var MAX_ON_SCREEN = 3, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var NEAR = { a:"sq", b:"vn", c:"xv", d:"sf", e:"wr", f:"dg", g:"fh", h:"gj", i:"uo", j:"hk", k:"jl", l:"k", m:"n",
+               n:"bm", o:"ip", p:"o", q:"w", r:"et", s:"ad", t:"ry", u:"yi", v:"cb", w:"qe", x:"zc", y:"tu", z:"x" };
+  fetch("freewrites.txt").then(function(r){ return r.ok ? r.text() : ""; }).catch(function(){ return ""; }).then(function(t){
+    var passages = t.split("\n").filter(function(l){ return l.trim().indexOf("//") !== 0; }).join("\n")
+                    .split(/^\s*---\s*$/m).map(function(x){ return x.trim(); }).filter(Boolean);
+    if (!passages.length) return;
+    var order = passages.slice().sort(function(){ return Math.random() - .5; }), k = 0, shown = [];
+    function spot(el){
+      var W = desk.clientWidth, H = desk.clientHeight, w = el.offsetWidth || 360, h = el.offsetHeight || 120;
+      var left0 = W < 600 ? 110 : 160;                                   // keep clear of the icon column
+      for (var tries = 0; tries < 30; tries++){
+        var x = left0 + Math.random() * Math.max(10, W - left0 - w - 20), y = 20 + Math.random() * Math.max(10, H - h - 40);
+        var clash = shown.some(function(o){ var r = o._box; return x < r[0] + r[2] && x + w > r[0] && y < r[1] + r[3] && y + h > r[1]; });
+        if (!clash) return [x, y];
+      }
+      return [left0 + Math.random() * 40, 20 + Math.random() * (H / 2)];
+    }
+    function next(){
+      var text = order[k++ % order.length];
+      var g = document.createElement("div"); g.className = "ghost";
+      var span = document.createElement("span"), caret = document.createElement("span"); caret.className = "caret";
+      g.appendChild(span); g.appendChild(caret);
+      span.textContent = text; g.style.visibility = "hidden"; desk.insertBefore(g, desk.firstChild);   // measure the finished size
+      var p = spot(g); g.style.left = p[0] + "px"; g.style.top = p[1] + "px";
+      g._box = [p[0], p[1], g.offsetWidth, g.offsetHeight];
+      span.textContent = ""; g.style.visibility = "";
+      shown.forEach(function(o){ o.classList.add("old"); });
+      shown.push(g);
+      while (shown.length > MAX_ON_SCREEN){ var o = shown.shift(); o.classList.add("gone"); (function(o){ setTimeout(function(){ o.remove(); }, 2600); })(o); }
+      if (still){ span.textContent = text; caret.remove(); return setTimeout(next, 9000); }
+      var i = 0;
+      (function type(){
+        if (i >= text.length){ caret.remove(); return setTimeout(next, 4000 + Math.random() * 3000); }
+        var ch = text.charAt(i), low = ch.toLowerCase();
+        if (NEAR[low] && Math.random() < 0.03){                          // a typo, then a backspace
+          var wrong = NEAR[low].charAt(Math.floor(Math.random() * NEAR[low].length));
+          span.textContent += wrong;
+          return setTimeout(function(){ span.textContent = span.textContent.slice(0, -1); setTimeout(type, 120); }, 260 + Math.random() * 200);
+        }
+        span.textContent += ch; i++;
+        var d = 35 + Math.random() * 90;
+        if (/[.!?]/.test(ch)) d += 500 + Math.random() * 600;
+        else if (/[,;:\u2014]/.test(ch)) d += 200 + Math.random() * 250;
+        else if (ch === "\n") d += 700;
+        else if (Math.random() < 0.02) d += 600 + Math.random() * 900;   // a pause to think
+        setTimeout(type, d);
+      })();
+    }
+    afterLoad(next);
   });
-  return w;
-}
-afterLoad(function(){ var c = openConnect(); var n = wins.filter(function(x){ return x._app === "note"; })[0]; if (n) front(n); });
+})();
+
 drawTasks();
 </script>
 </body>

@@ -1,0 +1,12 @@
+// freewrites -- these type themselves, faintly, onto the white desktop.
+// put each freewrite between lines of three dashes, like this:
+//
+//   first freewrite...
+//   ---
+//   second freewrite...
+//
+// lines starting with // are ignored. line breaks are kept.
+// they play in a random order, a few on screen at a time.
+//
+// nothing below this line yet -- paste your freewrites here.
+
