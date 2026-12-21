@@ -1164,7 +1164,7 @@ function openNote(){
 openNote();
 
 // ---------- connect.exe: after the page loads, a console says hi with the visitor's own IP ----------
-// the IP comes from api.ipify.org and is only shown to the visitor; nothing is saved or sent anywhere else.
+// the IP and rough location come from get.geojs.io (free, no key) and are only shown to the visitor; nothing is saved or sent anywhere else.
 function openConnect(){
   var body = document.createElement("div"); body.className = "body cmd";
   var text = document.createElement("span"), cur = document.createElement("span"); cur.className = "cur";
@@ -1182,16 +1182,21 @@ function openConnect(){
       if (k < str.length) setTimeout(step, 28); else if (done) done();
     })();
   }
-  var ip = null, finished = false;
-  var ask = fetch("https://api.ipify.org?format=json").then(function(r){ return r.json(); })
-    .then(function(j){ ip = j && j.ip; }).catch(function(){});
+  var ip = null, where = "";
+  var ask = fetch("https://get.geojs.io/v1/ip/geo.json").then(function(r){ return r.json(); })
+    .then(function(j){
+      if (!j) return;
+      ip = j.ip;
+      var place = j.city || j.region || "", far = j.country_code === "US" ? (j.region !== place ? j.region : "") : j.country;
+      where = [place, far].filter(Boolean).join(", ");          // e.g. "Brooklyn, New York" or "Lyon, France"
+    }).catch(function(){});
   var timeout = new Promise(function(ok){ setTimeout(ok, 4000); });
   type("C:\\> connect maxojkb.com\nestablishing connection", function(){
     var dots = 0, tick = setInterval(function(){ if (dots < 3){ text.textContent += "."; dots++; } }, 350);
     Promise.race([ask, timeout]).then(function(){
       setTimeout(function(){                // let the dots finish
         clearInterval(tick); while (dots++ < 3) text.textContent += ".";
-        type("\nconnected.\n\nwelcome " + (ip || "stranger") + "\n\nC:\\> ");
+        type("\nconnected.\n\n" + (ip ? "welcome visitor " + ip + (where ? " from " + where : "") : "welcome stranger") + "\n\nC:\\> ");
       }, 1100);
     });
   });
