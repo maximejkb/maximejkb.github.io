@@ -14,6 +14,10 @@
 <link rel="icon" href="favicon/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32.png">
 <link rel="apple-touch-icon" href="favicon/apple-touch-icon.png">
+<!-- IM Fell English (Google Fonts, free) for the ghost freewrites -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap">
 <style>
   /* bare-html on purpose: default serif, default blue links */
   body { font-family: "Times New Roman", Times, serif; font-size: 16px; color: #000; background: #fff; margin: 8px 12px 60px; }
@@ -165,7 +169,7 @@
   .icon .l { max-width: 124px; white-space: nowrap; text-align: center; }
   /* ghost freewrites: faint text that types itself onto the white desktop (freewrites.txt) */
   .ghost { position: absolute; max-width: 360px; pointer-events: none; z-index: 0;
-           font: 15px/1.5 "Times New Roman", Times, serif; color: #9a9a9a; white-space: pre-wrap;
+           font: 16px/1.5 "IM Fell English", "Times New Roman", Times, serif; color: #9a9a9a; white-space: pre-wrap;
            transition: opacity 2.5s ease, color 2.5s ease; }
   .ghost.old { color: #c8c8c8; }
   .ghost.gone { opacity: 0; }
@@ -1171,7 +1175,8 @@ openNote();
 // passages from freewrites.txt type themselves onto the desktop, one at a time, in random spots.
 // older ones fade lighter, then disappear, so a few are on screen at once.
 (function(){
-  var MAX_ON_SCREEN = 3, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // visitors who turned on "reduce motion" don't get it at all
+  var MAX_ON_SCREEN = 3;
   var NEAR = { a:"sq", b:"vn", c:"xv", d:"sf", e:"wr", f:"dg", g:"fh", h:"gj", i:"uo", j:"hk", k:"jl", l:"k", m:"n",
                n:"bm", o:"ip", p:"o", q:"w", r:"et", s:"ad", t:"ry", u:"yi", v:"cb", w:"qe", x:"zc", y:"tu", z:"x" };
   fetch("freewrites.txt").then(function(r){ return r.ok ? r.text() : ""; }).catch(function(){ return ""; }).then(function(t){
@@ -1201,7 +1206,6 @@ openNote();
       shown.forEach(function(o){ o.classList.add("old"); });
       shown.push(g);
       while (shown.length > MAX_ON_SCREEN){ var o = shown.shift(); o.classList.add("gone"); (function(o){ setTimeout(function(){ o.remove(); }, 2600); })(o); }
-      if (still){ span.textContent = text; caret.remove(); return setTimeout(next, 9000); }
       var i = 0;
       (function type(){
         if (i >= text.length){ caret.remove(); return setTimeout(next, 4000 + Math.random() * 3000); }
