@@ -171,8 +171,8 @@
   .ghost { position: absolute; max-width: 360px; pointer-events: none; z-index: 0;
            font: 16px/1.5 "IM Fell English", "Times New Roman", Times, serif; color: #9a9a9a; white-space: pre-wrap;
            transition: opacity 2.5s ease, color 2.5s ease; }
-  .ghost.old { color: #c8c8c8; }
-  .ghost.gone { opacity: 0; }
+  .ghost i { font-style: inherit; animation: inkfade 3s ease-in 4s forwards; }   /* each letter starts fading 4s after it's typed */
+  @keyframes inkfade { to { color: rgba(154, 154, 154, 0); } }
   .ghost .caret { display: inline-block; width: 1px; height: 1em; background: #9a9a9a; vertical-align: -2px; animation: gblink 1.1s steps(1) infinite; }
   @keyframes gblink { 50% { opacity: 0; } }
   @media (max-width: 600px) { .ghost { font-size: 13px; max-width: 70vw; } }
@@ -1173,10 +1173,9 @@ openNote();
 
 // ---------- ghost freewrites ----------
 // passages from freewrites.txt type themselves onto the desktop, one at a time, in random spots.
-// older ones fade lighter, then disappear, so a few are on screen at once.
+// each letter fades to nothing about 4 seconds after it's typed, so a passage is written and erased at the same time.
 (function(){
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // visitors who turned on "reduce motion" don't get it at all
-  var MAX_ON_SCREEN = 3;
   var NEAR = { a:"sq", b:"vn", c:"xv", d:"sf", e:"wr", f:"dg", g:"fh", h:"gj", i:"uo", j:"hk", k:"jl", l:"k", m:"n",
                n:"bm", o:"ip", p:"o", q:"w", r:"et", s:"ad", t:"ry", u:"yi", v:"cb", w:"qe", x:"zc", y:"tu", z:"x" };
   fetch("freewrites.txt").then(function(r){ return r.ok ? r.text() : ""; }).catch(function(){ return ""; }).then(function(t){
@@ -1194,28 +1193,31 @@ openNote();
       }
       return [left0 + Math.random() * 40, 20 + Math.random() * (H / 2)];
     }
+    var FADE_AFTER = 4000, FADE_FOR = 3000;   // keep in step with the .ghost i animation above
     function next(){
       var text = order[k++ % order.length];
       var g = document.createElement("div"); g.className = "ghost";
-      var span = document.createElement("span"), caret = document.createElement("span"); caret.className = "caret";
-      g.appendChild(span); g.appendChild(caret);
-      span.textContent = text; g.style.visibility = "hidden"; desk.insertBefore(g, desk.firstChild);   // measure the finished size
+      var caret = document.createElement("span"); caret.className = "caret";
+      g.textContent = text; g.style.visibility = "hidden"; desk.insertBefore(g, desk.firstChild);   // measure the finished size
       var p = spot(g); g.style.left = p[0] + "px"; g.style.top = p[1] + "px";
       g._box = [p[0], p[1], g.offsetWidth, g.offsetHeight];
-      span.textContent = ""; g.style.visibility = "";
-      shown.forEach(function(o){ o.classList.add("old"); });
+      g.textContent = ""; g.appendChild(caret); g.style.visibility = "";
       shown.push(g);
-      while (shown.length > MAX_ON_SCREEN){ var o = shown.shift(); o.classList.add("gone"); (function(o){ setTimeout(function(){ o.remove(); }, 2600); })(o); }
+      function put(ch){ var c = document.createElement("i"); c.textContent = ch; g.insertBefore(c, caret); }
       var i = 0;
       (function type(){
-        if (i >= text.length){ caret.remove(); return setTimeout(next, 4000 + Math.random() * 3000); }
+        if (i >= text.length){
+          caret.remove();
+          setTimeout(function(){ g.remove(); shown = shown.filter(function(o){ return o !== g; }); }, FADE_AFTER + FADE_FOR + 200);
+          return setTimeout(next, 2500 + Math.random() * 2500);
+        }
         var ch = text.charAt(i), low = ch.toLowerCase();
         if (NEAR[low] && Math.random() < 0.03){                          // a typo, then a backspace
           var wrong = NEAR[low].charAt(Math.floor(Math.random() * NEAR[low].length));
-          span.textContent += wrong;
-          return setTimeout(function(){ span.textContent = span.textContent.slice(0, -1); setTimeout(type, 120); }, 260 + Math.random() * 200);
+          put(wrong);
+          return setTimeout(function(){ var last = caret.previousSibling; if (last) last.remove(); setTimeout(type, 120); }, 260 + Math.random() * 200);
         }
-        span.textContent += ch; i++;
+        put(ch); i++;
         var d = 35 + Math.random() * 90;
         if (/[.!?]/.test(ch)) d += 500 + Math.random() * 600;
         else if (/[,;:\u2014]/.test(ch)) d += 200 + Math.random() * 250;
