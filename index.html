@@ -381,7 +381,7 @@ IG: <a href="https://www.instagram.com/maxojkb" target="_blank">@maxojkb</a></p>
   <!-- hidden for now: <li data-app="trailcam"><span class="ic">🎥</span>motorcycle gopro vids</li> -->
   <hr>
   <!-- hidden for now: <li data-app="art"><span class="ic">🖼️</span>art i like</li> -->
-  <li data-app="reading"><span class="ic">📚</span>reading_reccs.txt</li>
+  <li data-app="reading"><span class="ic">📚</span>my_reading_reccs.txt</li>
   <li data-app="wres"><span class="ic">📚</span>writing_resources.txt</li>
   <li data-app="community"><span class="ic">📚</span>your_reccs.txt</li>
   <li data-app="fm"><span class="ic">♫</span>maxojkb.fm</li>
@@ -810,7 +810,7 @@ function openFolder(key){
 //   # books                         <- a heading
 //   Title, Author | https://link | why you like it      <- link and note are optional
 function openReading(file, title, key){
-  file = file || "reading.txt"; title = title || "reading_reccs.txt"; key = key || "reading";
+  file = file || "reading.txt"; title = title || "my_reading_reccs.txt"; key = key || "reading";
   var body = document.createElement("div"); body.className = "body list";
   body.textContent = "loading…";
   var w = makeWin(title, body, null);
@@ -1060,7 +1060,7 @@ if (fmItem && !playlistId(SPOTIFY_PLAYLIST)) fmItem.style.display = "none";
 // tap / click to open, drag to move. they start scattered in the space under the contact info.
 var ICONS = [
   ["info", "info.txt"], ["paintings", "paintings"], ["sketches", "sketches"],
-  ["photo", "photography"], ["reading", "reading_reccs.txt"], ["wres", "writing_resources.txt"], ["community", "your_reccs.txt"], ["fm", "maxojkb.fm"]
+  ["photo", "photography"], ["reading", "my_reading_reccs.txt"], ["wres", "writing_resources.txt"], ["community", "your_reccs.txt"], ["fm", "maxojkb.fm"]
   // hidden for now -- move any of these back up into the list above to show it again:
   // ["me", "me"], ["moto", "motorcycles"], ["animals", "beasts and critters"],
   // ["trailcam", "motorcycle gopro vids"], ["art", "art i like"]
