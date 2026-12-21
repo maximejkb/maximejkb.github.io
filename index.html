@@ -160,6 +160,11 @@
   /* photo wallpaper instead: body { background: #6f9fc4 url("img/desktop.jpg") center / cover no-repeat fixed; } */
   #desk { position: fixed; left: 0; top: 0; right: 0; bottom: 30px; height: auto !important; max-width: none !important; margin: 0; }
   .icon .l { color: #000; }
+  /* connect.exe: a little black console that greets the visitor */
+  .body.cmd { display: block; background: #000; color: #c0c0c0; padding: 6px 8px; overflow: auto;
+              font: 13px/1.4 "Lucida Console", Monaco, Menlo, Consolas, "Courier New", monospace; white-space: pre-wrap; }
+  .body.cmd .cur { display: inline-block; width: 8px; height: 13px; background: #c0c0c0; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
   /* labels: centered under the icon even when longer than it; long names wrap like windows */
   .icon { display: flex; flex-direction: column; align-items: center; }
   .icon .l { max-width: 124px; white-space: nowrap; text-align: center; }
@@ -1157,6 +1162,42 @@ function openNote(){
   return w;
 }
 openNote();
+
+// ---------- connect.exe: after the page loads, a console says hi with the visitor's own IP ----------
+// the IP comes from api.ipify.org and is only shown to the visitor; nothing is saved or sent anywhere else.
+function openConnect(){
+  var body = document.createElement("div"); body.className = "body cmd";
+  var text = document.createElement("span"), cur = document.createElement("span"); cur.className = "cur";
+  body.appendChild(text); body.appendChild(cur);
+  var w = makeWin("C:\\connect.exe", body, null);
+  w._app = "connect";
+  var wd = Math.min(380, innerWidth - 24), ht = 160;
+  Object.assign(w.style, { width: wd + "px", height: ht + "px",
+    left: Math.max(12, innerWidth - wd - 24) + "px", top: Math.max(12, innerHeight - 30 - ht - 24) + "px" });
+  function type(str, done){                 // types out one character at a time
+    var k = 0;
+    (function step(){
+      if (!w.isConnected) return;
+      text.textContent += str.charAt(k++);
+      if (k < str.length) setTimeout(step, 28); else if (done) done();
+    })();
+  }
+  var ip = null, finished = false;
+  var ask = fetch("https://api.ipify.org?format=json").then(function(r){ return r.json(); })
+    .then(function(j){ ip = j && j.ip; }).catch(function(){});
+  var timeout = new Promise(function(ok){ setTimeout(ok, 4000); });
+  type("C:\\> connect maxojkb.com\nestablishing connection", function(){
+    var dots = 0, tick = setInterval(function(){ if (dots < 3){ text.textContent += "."; dots++; } }, 350);
+    Promise.race([ask, timeout]).then(function(){
+      setTimeout(function(){                // let the dots finish
+        clearInterval(tick); while (dots++ < 3) text.textContent += ".";
+        type("\nconnected.\n\nwelcome " + (ip || "stranger") + "\n\nC:\\> ");
+      }, 1100);
+    });
+  });
+  return w;
+}
+afterLoad(function(){ var c = openConnect(); var n = wins.filter(function(x){ return x._app === "note"; })[0]; if (n) front(n); });
 drawTasks();
 </script>
 </body>
