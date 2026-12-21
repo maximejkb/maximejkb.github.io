@@ -14,10 +14,6 @@
 <link rel="icon" href="favicon/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32.png">
 <link rel="apple-touch-icon" href="favicon/apple-touch-icon.png">
-<!-- IM Fell English (Google Fonts, free) for the ghost freewrites -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap">
 <style>
   /* bare-html on purpose: default serif, default blue links */
   body { font-family: "Times New Roman", Times, serif; font-size: 16px; color: #000; background: #fff; margin: 8px 12px 60px; }
@@ -167,15 +163,6 @@
   /* labels: centered under the icon even when longer than it; long names wrap like windows */
   .icon { display: flex; flex-direction: column; align-items: center; }
   .icon .l { max-width: 124px; white-space: nowrap; text-align: center; }
-  /* ghost freewrites: faint text that types itself onto the white desktop (freewrites.txt) */
-  .ghost { position: absolute; max-width: 360px; pointer-events: none; z-index: 0;
-           font: 16px/1.5 "IM Fell English", "Times New Roman", Times, serif; color: #9a9a9a; white-space: pre-wrap;
-           transition: opacity 2.5s ease, color 2.5s ease; }
-  .ghost i { font-style: inherit; animation: inkfade 3s ease-in 4s forwards; }   /* each letter starts fading 4s after it's typed */
-  @keyframes inkfade { to { color: rgba(154, 154, 154, 0); } }
-  .ghost .caret { display: inline-block; width: 1px; height: 1em; background: #9a9a9a; vertical-align: -2px; animation: gblink 1.1s steps(1) infinite; }
-  @keyframes gblink { 50% { opacity: 0; } }
-  @media (max-width: 600px) { .ghost { font-size: 13px; max-width: 70vw; } }
   .marquee { position: absolute; border: 1px dotted #000; background: rgba(0, 0, 128, .08); pointer-events: none; z-index: 1; }
   #desk { touch-action: none; user-select: none; -webkit-user-select: none; }
   .icon.sel .l { color: #fff; }
@@ -396,6 +383,7 @@ IG: <a href="https://www.instagram.com/maxojkb" target="_blank">@maxojkb</a></p>
   <!-- hidden for now: <li data-app="art"><span class="ic">🖼️</span>art i like</li> -->
   <li data-app="reading"><span class="ic">📚</span>reading_reccs.txt</li>
   <li data-app="wres"><span class="ic">📚</span>writing_resources.txt</li>
+  <li data-app="community"><span class="ic">📚</span>community_reccs.txt</li>
   <li data-app="fm"><span class="ic">♫</span>maxojkb.fm</li>
   <hr>
   <li data-app="thanks"><span class="ic">✉️</span>thanks.jpg</li>
@@ -473,7 +461,7 @@ var ICON_SVG = {
           '<circle cx="16" cy="16" r="2" fill="#fff" stroke="#555" stroke-width=".8"/>' +
           '<path d="M8 9 A11 11 0 0 1 16 5" stroke="#fff" stroke-width="1.5" fill="none" opacity=".9"/></svg>'
 };
-function iconFor(app){ return app === "fm" ? ICON_SVG.cd : /^(reading|wres|info)$/.test(app) ? ICON_SVG.txt : ICON_SVG.folder; }
+function iconFor(app){ return app === "fm" ? ICON_SVG.cd : /^(reading|wres|info|community)$/.test(app) ? ICON_SVG.txt : ICON_SVG.folder; }
 
 // ---------- window manager ----------
 var Z = 100, N = 0, wins = [];
@@ -1011,7 +999,9 @@ addEventListener("resize", homeLayout);
 
 // ---------- apps (start menu + bio links) ----------
 // if the app's window is already open, bring it back instead of opening a second one
+var LINKS = { community: "https://docs.google.com/document/d/1d4J8VKFXiJUS8lfE8t1imNszycRYbDEWCsvQyVQJZLs/edit?pli=1&tab=t.0" };   // desktop icons that open a page in a new tab
 function openApp(key){
+  if (LINKS[key]){ window.open(LINKS[key], "_blank", "noopener"); return null; }
   var open = wins.filter(function(x){ return x._app === key; })[0];
   if (open){ open.classList.remove("min"); front(open); return open; }
   var w = DOCS[key] ? openDoc(key) : key === "fm" ? openPlayer() : key === "reading" ? openReading() : key === "wres" ? openReading("writing_resources.txt", "writing_resources.txt", "wres") : key === "thanks" ? openThanks() : openFolder(key);
@@ -1070,7 +1060,7 @@ if (fmItem && !playlistId(SPOTIFY_PLAYLIST)) fmItem.style.display = "none";
 // tap / click to open, drag to move. they start scattered in the space under the contact info.
 var ICONS = [
   ["info", "info.txt"], ["paintings", "paintings"], ["sketches", "sketches"],
-  ["photo", "photography"], ["reading", "reading_reccs.txt"], ["wres", "writing_resources.txt"], ["fm", "maxojkb.fm"]
+  ["photo", "photography"], ["reading", "reading_reccs.txt"], ["wres", "writing_resources.txt"], ["community", "community_reccs.txt"], ["fm", "maxojkb.fm"]
   // hidden for now -- move any of these back up into the list above to show it again:
   // ["me", "me"], ["moto", "motorcycles"], ["animals", "beasts and critters"],
   // ["trailcam", "motorcycle gopro vids"], ["art", "art i like"]
@@ -1171,64 +1161,6 @@ function openNote(){
 }
 openNote();
 
-// ---------- ghost freewrites ----------
-// passages from freewrites.txt type themselves onto the desktop, one at a time, in random spots.
-// each letter fades to nothing about 4 seconds after it's typed, so a passage is written and erased at the same time.
-(function(){
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // visitors who turned on "reduce motion" don't get it at all
-  var NEAR = { a:"sq", b:"vn", c:"xv", d:"sf", e:"wr", f:"dg", g:"fh", h:"gj", i:"uo", j:"hk", k:"jl", l:"k", m:"n",
-               n:"bm", o:"ip", p:"o", q:"w", r:"et", s:"ad", t:"ry", u:"yi", v:"cb", w:"qe", x:"zc", y:"tu", z:"x" };
-  fetch("freewrites.txt").then(function(r){ return r.ok ? r.text() : ""; }).catch(function(){ return ""; }).then(function(t){
-    var passages = t.split("\n").filter(function(l){ return l.trim().indexOf("//") !== 0; }).join("\n")
-                    .split(/^\s*---\s*$/m).map(function(x){ return x.trim(); }).filter(Boolean);
-    if (!passages.length) return;
-    var order = passages.slice().sort(function(){ return Math.random() - .5; }), k = 0, shown = [];
-    function spot(el){
-      var W = desk.clientWidth, H = desk.clientHeight, w = el.offsetWidth || 360, h = el.offsetHeight || 120;
-      var left0 = W < 600 ? 110 : 160;                                   // keep clear of the icon column
-      for (var tries = 0; tries < 30; tries++){
-        var x = left0 + Math.random() * Math.max(10, W - left0 - w - 20), y = 20 + Math.random() * Math.max(10, H - h - 40);
-        var clash = shown.some(function(o){ var r = o._box; return x < r[0] + r[2] && x + w > r[0] && y < r[1] + r[3] && y + h > r[1]; });
-        if (!clash) return [x, y];
-      }
-      return [left0 + Math.random() * 40, 20 + Math.random() * (H / 2)];
-    }
-    var FADE_AFTER = 4000, FADE_FOR = 3000;   // keep in step with the .ghost i animation above
-    function next(){
-      var text = order[k++ % order.length];
-      var g = document.createElement("div"); g.className = "ghost";
-      var caret = document.createElement("span"); caret.className = "caret";
-      g.textContent = text; g.style.visibility = "hidden"; desk.insertBefore(g, desk.firstChild);   // measure the finished size
-      var p = spot(g); g.style.left = p[0] + "px"; g.style.top = p[1] + "px";
-      g._box = [p[0], p[1], g.offsetWidth, g.offsetHeight];
-      g.textContent = ""; g.appendChild(caret); g.style.visibility = "";
-      shown.push(g);
-      function put(ch){ var c = document.createElement("i"); c.textContent = ch; g.insertBefore(c, caret); }
-      var i = 0;
-      (function type(){
-        if (i >= text.length){
-          caret.remove();
-          setTimeout(function(){ g.remove(); shown = shown.filter(function(o){ return o !== g; }); }, FADE_AFTER + FADE_FOR + 200);
-          return setTimeout(next, 2500 + Math.random() * 2500);
-        }
-        var ch = text.charAt(i), low = ch.toLowerCase();
-        if (NEAR[low] && Math.random() < 0.03){                          // a typo, then a backspace
-          var wrong = NEAR[low].charAt(Math.floor(Math.random() * NEAR[low].length));
-          put(wrong);
-          return setTimeout(function(){ var last = caret.previousSibling; if (last) last.remove(); setTimeout(type, 120); }, 260 + Math.random() * 200);
-        }
-        put(ch); i++;
-        var d = 35 + Math.random() * 90;
-        if (/[.!?]/.test(ch)) d += 500 + Math.random() * 600;
-        else if (/[,;:\u2014]/.test(ch)) d += 200 + Math.random() * 250;
-        else if (ch === "\n") d += 700;
-        else if (Math.random() < 0.02) d += 600 + Math.random() * 900;   // a pause to think
-        setTimeout(type, d);
-      })();
-    }
-    afterLoad(next);
-  });
-})();
 
 drawTasks();
 </script>
